@@ -1,0 +1,38 @@
+---
+// src/layouts/BaseLayout.astro
+import SiteHeader from '../components/SiteHeader.astro';
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = 'A modern dev blog built with Astro' } = Astro.props;
+const canonical = Astro.site
+  ? new URL(Astro.url.pathname, Astro.site)
+  : new URL(Astro.url.pathname, Astro.url);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title} — ByteBrief</title>
+    <ClientRouter />
+  </head>
+  <body>
+    <SiteHeader title="ByteBrief" transition: persist/>
+    <main transition:animate="slide">      
+      <slot />
+    </main>
+    <footer>
+      <p>© {new Date().getFullYear()} ByteBrief. Built with Astro.</p>
+    </footer>
+  </body>
+</html>

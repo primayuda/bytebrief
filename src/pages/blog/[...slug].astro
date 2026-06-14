@@ -1,0 +1,52 @@
+---
+// src/pages/blog/[...slug].astro
+import { getCollection, getEntry, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const slug = Astro.params.slug;
+const postFromProps = Astro.props.post;
+const post = postFromProps ?? (slug ? await getEntry('blog', slug) : undefined);
+
+if (!post || post.data.draft) {
+  Astro.response.status = 404;
+}
+
+const rendered = post && !post.data.draft ? await render(post) : null;
+---
+
+<BaseLayout
+  title={post ? post.data.title : 'Post not found'}
+  description={post ? post.data.description : 'The requested post does not exist.'}
+>
+  {rendered ? (
+    <article>
+      <header>
+        <h1>{post.data.title}</h1>
+        <p class="meta">
+          Published {post.data.publishedAt.toLocaleDateString('en-US')}
+          {post.data.tags.length > 0 && (
+            <span>
+              in {post.data.tags.map((tag) => (
+                <a href={`/tags/${tag}`}>#{tag}</a>
+              ))}
+            </span>
+          )}
+        </p>
+      </header>
+      <rendered.Content />
+    </article>
+  ) : (
+    <article>
+      <h1>Post not found</h1>
+      <p>The post you requested does not exist or is not published.</p>
+    </article>
+  )}
+</BaseLayout>

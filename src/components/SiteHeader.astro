@@ -1,0 +1,42 @@
+---
+// src/components/SiteHeader.astro
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+const navItems = [
+  { href: '/', label: 'Home' },
+  { href: '/blog', label: 'Blog' },
+  { href: '/about', label: 'About' },
+];
+
+const currentPath = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <a href="/" class="brand">{title}</a>
+  <nav>
+    {navItems.map((item) => (
+      <a
+        href={item.href}
+        class:list={['nav-link', { active: currentPath === item.href }]}
+      >
+        {item.label}
+      </a>
+    ))}
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 2rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .brand { font-weight: 700; font-size: 1.25rem; }
+  .nav-link { margin-left: 1.5rem; text-decoration: none; }
+  .nav-link.active { color: var(--color-accent); font-weight: 600; }
+</style>
